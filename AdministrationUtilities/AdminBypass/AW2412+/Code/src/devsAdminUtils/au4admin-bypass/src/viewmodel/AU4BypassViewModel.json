@@ -1,0 +1,84 @@
+{
+    "schemaVersion": "1.0.0",
+    "lifecycleHooks": {
+        "onMount": "init",
+        "onUpdate": [
+            {
+                "action": "copyBypassStateFromCtxToCheckbox",
+                "observers": [
+                    "viewModel.ctx.AU4BypassFlag_lastValue"
+                ]
+            }
+        ]
+    },
+    "actions": {
+        "init": {
+            "actionType": "batchJob",
+            "steps": [
+                {
+                    "action": "copyBypassStateFromCtxToCheckbox",
+                    "condition": "ctx.AU4BypassFlag_lastValue !== undefined"
+                },
+                {
+                    "action": "getBypassStateFromSoa",
+                    "condition": "ctx.AU4BypassFlag_lastValue === undefined"
+                }
+            ]
+        },
+        "getBypassStateFromSoa": {
+            "actionType": "JSFunctionAsync",
+            "deps": "js/command.service",
+            "method": "executeCommand",
+            "inputData": {
+                "0": "AU4AdminBypass_GetStateFromSoa",
+                "1": "",
+                "2": "",
+                "3": {},
+                "4": "{{parameters.commandActionExecutor.runActionWithViewModel}}"
+            }
+        },
+        "copyBypassStateFromCtxToCheckbox": {
+            "actionType": "JSFunction",
+            "method": "getCtx",
+            "deps": "js/appCtxService",
+            "inputData": {
+                "path": "AU4BypassFlag_lastValue"
+            },
+            "outputData": {
+                "bypassToggle.dbValue": ""
+            }
+        },
+
+        "toggleAction": {
+            "actionType": "JSFunctionAsync",
+            "deps": "js/command.service",
+            "method": "executeCommand",
+            "inputData": {
+                "0": "AU4AdminBypass_Toggle",
+                "1": "",
+                "2": "",
+                "3": {
+                    "toggleValue": "{{data.bypassToggle.dbValue}}"
+                },
+                "4": "{{parameters.commandActionExecutor.runActionWithViewModel}}"
+            }
+        }
+    },
+    "data": {
+        "bypassToggle": {
+            "displayName": "{{i18n.bypass}}",
+            "type": "BOOLEAN",
+            "labelPosition": "PROPERTY_LABEL_AT_SIDE"
+        }
+    },
+    "i18n": {
+        "bypass": [
+            "au4admin-bypassMessages"
+        ]
+    },
+    "ctx": {
+        "AU4BypassFlag_lastValue": {
+            "type": "boolean"
+        }
+    }
+}

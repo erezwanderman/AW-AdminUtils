@@ -1,0 +1,173 @@
+{
+    "schemaVersion": "1.0.0",
+    "commands": {
+        "AU4AdminBypass_GetStateFromSoa": {
+            "iconId": "cmdWalk",
+            "description": "Executed the first time the bypass toggle needs to be rendered, and after toggle. This command is not visible."
+        },
+        "AU4AdminBypass_Toggle": {
+            "iconId": "cmdWalk",
+            "description": "Executed when the user toggles the Bypass checkbox. This command is not visible."
+        }
+    },
+    "commandHandlers": {
+        "AU4AdminBypass_GetStateFromSoaHandler": {
+            "id": "AU4AdminBypass_GetStateFromSoa",
+            "action": "AU4AdminBypass_getBypassStateFromSoa",
+            "activeWhen": true
+        },
+        "AU4AdminBypass_ToggleHandler": {
+            "id": "AU4AdminBypass_Toggle",
+            "action": "AU4AdminBypassToggleActionSequence",
+            "activeWhen": true
+        }
+    },
+    "actions": {
+        "AU4AdminBypass_getBypassStateFromSoa": {
+            "actionType": "batchJob",
+            "steps": [
+                {
+                    "action": "AU4AdminBypass_getBypassStateFromSoa_getBypassStateProperty",
+                    "outputArg": [
+                        "getPropertiesResult"
+                    ]
+                },
+                {
+                    "action": "AU4AdminBypass_getBypassStateFromSoa_convertValueToBoolean",
+                    "inputArg": {
+                        "getPropertiesResult": "{{actionData.getPropertiesResult}}"
+                    }
+                },
+                {
+                    "action": "AU4AdminBypass_getBypassStateFromSoa_updateCtxLastValue"
+                },
+                {
+                    "action": "AU4AdminBypass_getBypassStateFromSoa_updateCtxLastValueFromSoa"
+                }
+            ]
+        },
+        "AU4AdminBypass_getBypassStateFromSoa_getBypassStateProperty": {
+            "actionType": "TcSoaService",
+            "serviceName": "Core-2006-03-DataManagement",
+            "method": "getProperties",
+            "inputData": {
+                "attributes": [
+                    "fnd0bypassflag"
+                ],
+                "objects": [
+                    "{{ctx.userSession}}"
+                ]
+            },
+            "outputData": {
+                "getPropertiesResult": ""
+            }
+        },
+        "AU4AdminBypass_getBypassStateFromSoa_convertValueToBoolean": {
+            "actionType": "JSFunction",
+            "method": "bypassStateFromSoaToBoolean",
+            "deps": "js/AU4AdminBypassService",
+            "inputData": {
+                "getPropertiesResult": "{{parameters.getPropertiesResult}}"
+            },
+            "outputData": {
+                "bypassStateFromSoa": "value"
+            }
+        },
+        "AU4AdminBypass_getBypassStateFromSoa_updateCtxLastValue": {
+            "actionType": "JSFunction",
+            "method": "registerCtx",
+            "deps": "js/appCtxService",
+            "inputData": {
+                "path": "AU4BypassFlag_lastValue",
+                "value": "{{data.bypassStateFromSoa}}"
+            }
+        },
+        "AU4AdminBypass_getBypassStateFromSoa_updateCtxLastValueFromSoa": {
+            "actionType": "JSFunction",
+            "method": "registerCtx",
+            "deps": "js/appCtxService",
+            "inputData": {
+                "path": "AU4BypassFlag_lastValueFromSoa",
+                "value": "{{data.bypassStateFromSoa}}"
+            }
+        },
+
+        "AU4AdminBypassToggleActionSequence": {
+            "actionType": "batchJob",
+            "steps": [
+                {
+                    "action": "AU4AdminBypass_toggleAction_updateCtxLastValue"
+                },
+                {
+                    "action": "AU4AdminBypass_toggleBypassStateWithSoa",
+                    "condition": "commandContext.toggleValue !== ctx.AU4BypassFlag_lastValueFromSoa"
+                }
+            ]
+        },
+        "AU4AdminBypass_toggleAction_updateCtxLastValue": {
+            "actionType": "JSFunction",
+            "method": "registerCtx",
+            "deps": "js/appCtxService",
+            "inputData": {
+                "path": "AU4BypassFlag_lastValue",
+                "value": "{{commandContext.toggleValue}}"
+            }
+        },
+        "AU4AdminBypass_toggleBypassStateWithSoa": {
+            "actionType": "TcSoaService",
+            "serviceName": "Core-2007-12-Session",
+            "method": "setUserSessionState",
+            "inputData": {
+                "pairs": [
+                    {
+                        "name": "fnd0bypassflag",
+                        "value": "{{(commandContext.toggleValue) ? '1' : '0'}}"
+                    }
+                ]
+            },
+            "events": {
+                "success": [
+                    {
+                        "name": "AU4Bypass.AU4AdminBypass_getBypassStateFromSoa"
+                    },
+                    {
+                        "name": "AU4Bypass.AU4AdminBypass_reloadTabs"
+                    }
+                ],
+                "failure": [
+                    {
+                        "name": "AU4Bypass.AU4AdminBypass_getBypassStateFromSoa"
+                    }
+                ]
+            },
+            "actionMessages": {
+                "failure": [
+                    {
+                        "message": "AU4BypassSoaError"
+                    }
+                ]
+            }
+        },
+        "AU4AdminBypass_reloadTabs": {
+            "actionType": "JSFunction",
+            "method": "reloadTabs",
+            "deps": "js/AU4AdminBypassService"
+        }
+    },
+    "onEvent": [
+        {
+            "eventId": "AU4Bypass.AU4AdminBypass_getBypassStateFromSoa",
+            "action": "AU4AdminBypass_getBypassStateFromSoa"
+        },
+        {
+            "eventId": "AU4Bypass.AU4AdminBypass_reloadTabs",
+            "action": "AU4AdminBypass_reloadTabs"
+        }
+    ],
+    "messages": {
+        "AU4BypassSoaError": {
+            "messageType": "ERROR",
+            "messageText": "{{errorCode}}"
+        }
+    }
+}

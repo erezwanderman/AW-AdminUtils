@@ -1,0 +1,5 @@
+{
+    "postInit": [
+        "import('js/AU4AdminBypassService').then(function(aU4AdminBypassService){aU4AdminBypassService.init();});"
+    ]
+}

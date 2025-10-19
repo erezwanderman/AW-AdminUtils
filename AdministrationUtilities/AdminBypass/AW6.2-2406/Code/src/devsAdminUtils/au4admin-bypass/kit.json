@@ -1,0 +1,11 @@
+{
+    "name": "au4admin-bypass",
+    "level": 7,
+    "kitDeps": [
+        "afx",
+        "tc-aw-solution"
+    ],
+    "modules": [
+        "au4admin-bypass"
+    ]
+}

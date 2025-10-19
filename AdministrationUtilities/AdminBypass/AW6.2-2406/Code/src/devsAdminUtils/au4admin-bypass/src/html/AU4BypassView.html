@@ -1,0 +1,13 @@
+<!-- Bypass toggle -->
+
+<!-- Until the value of bypass is loaded, show only the label and not the toggle -->
+<aw-column visible-when="ctx.AU4BypassFlag_lastValue === undefined">
+    <aw-property-label prop="data.bypassToggle">
+        <span class="sw-toggle-val"></span>
+    </aw-property-label>
+</aw-column>
+
+<!-- After the value is loaded, show the toggle -->
+<aw-column visible-when="ctx.AU4BypassFlag_lastValue !== undefined">
+    <aw-togglebutton prop="data.bypassToggle" action='toggleAction'></aw-togglebutton>
+</aw-column>

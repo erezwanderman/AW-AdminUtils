@@ -1,0 +1,17 @@
+{
+    "contexts": {
+        "AU4BypassContext": {
+            "view": "AU4Bypass"
+        }
+    },
+    "placements": {
+        "AU4BypassPlacement": {
+            "anchor": "headerContextPosition",
+            "contextId": "AU4BypassContext",
+            "priority": 200,
+            "visibleWhen": {
+                "condition": "ctx.group.props.privilege.dbValue !== 0"
+            }
+        }
+    }
+}
